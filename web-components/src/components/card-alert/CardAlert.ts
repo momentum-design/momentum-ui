@@ -29,18 +29,23 @@ export enum CardAlertStatus {
   SCHEDULED = "scheduled",
   NEEDS_ATTENTION = "needs-attention",
   APPLIED = "applied",
+  FAILED = "failed",
   RESOLVED = "resolved"
 }
 
 const STATUS_MAP: Record<
   Exclude<CardAlertStatus, CardAlertStatus.DEFAULT>,
-  { localeKey: "configured" | "processing" | "scheduled" | "needsAttention" | "applied" | "resolved"; icon: string }
+  {
+    localeKey: "configured" | "processing" | "scheduled" | "needsAttention" | "applied" | "failed" | "resolved";
+    icon: string;
+  }
 > = {
   [CardAlertStatus.CONFIGURED]: { localeKey: "configured", icon: "info-badge-filled" },
   [CardAlertStatus.PROCESSING]: { localeKey: "processing", icon: "info-badge-filled" },
   [CardAlertStatus.SCHEDULED]: { localeKey: "scheduled", icon: "info-badge-filled" },
   [CardAlertStatus.NEEDS_ATTENTION]: { localeKey: "needsAttention", icon: "info-badge-filled" },
   [CardAlertStatus.APPLIED]: { localeKey: "applied", icon: "info-badge-filled" },
+  [CardAlertStatus.FAILED]: { localeKey: "failed", icon: "info-badge-filled" },
   [CardAlertStatus.RESOLVED]: { localeKey: "resolved", icon: "check-circle-badge-filled" }
 };
 
@@ -56,6 +61,7 @@ export interface CardAlertLocale {
   scheduled?: string;
   needsAttention?: string;
   applied?: string;
+  failed?: string;
   resolved?: string;
   justNow: string;
   minutesAgo: (n: number) => string;
@@ -72,6 +78,7 @@ const DEFAULT_LOCALE: ResolvedCardAlertLocale = {
   scheduled: "Scheduled",
   needsAttention: "Needs attention",
   applied: "Applied",
+  failed: "Failed",
   resolved: "Resolved",
   justNow: "Just now",
   minutesAgo: (n) => `${n} ${n === 1 ? "min" : "mins"} ago`,
@@ -88,6 +95,7 @@ const resolveLocale = (locale?: CardAlertLocale): ResolvedCardAlertLocale => ({
   scheduled: locale?.scheduled ?? DEFAULT_LOCALE.scheduled,
   needsAttention: locale?.needsAttention ?? DEFAULT_LOCALE.needsAttention,
   applied: locale?.applied ?? DEFAULT_LOCALE.applied,
+  failed: locale?.failed ?? DEFAULT_LOCALE.failed,
   resolved: locale?.resolved ?? DEFAULT_LOCALE.resolved
 });
 
@@ -229,7 +237,7 @@ export namespace CardAlert {
       if (status === CardAlertStatus.RESOLVED || (!primary && !secondary)) return statusIcon;
 
       return html`
-        <md-tooltip multiline placement="bottom-start">
+        <md-tooltip multiline placement="bottom">
           <span
             class="md-card-alert-status-info"
             tabindex="0"

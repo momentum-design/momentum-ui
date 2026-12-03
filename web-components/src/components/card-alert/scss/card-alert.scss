@@ -73,6 +73,10 @@
         color: $md-card-alert-status-applied-color;
       }
 
+      &--failed {
+        color: $md-card-alert-status-failed-color;
+      }
+
       &--resolved {
         color: $md-card-alert-resolved-color;
       }

@@ -9,6 +9,7 @@
 import "../button/Button";
 import "../chip/Chip";
 import "../icon/Icon";
+import "../tooltip/Tooltip";
 import { customElementWithCheck } from "@/mixins/CustomElementCheck";
 import reset from "@/wc_scss/reset.scss";
 import { html, LitElement, nothing, PropertyValues } from "lit";
@@ -113,12 +114,15 @@ export namespace CardAlert {
     @property({ type: String }) secondaryChip = "";
     @property({ type: String }) timestamp = "";
     @property({ type: String }) status: CardAlertStatus = CardAlertStatus.DEFAULT;
+    @property({ type: String }) statusTooltipPrimary = "";
+    @property({ type: String }) statusTooltipSecondary = "";
     @property({ type: String }) title = "";
     @property({ type: String }) queueName = "";
     @property({ type: Array }) details: DetailRow[] = [];
     @property({ type: String }) insight = "";
     @property({ type: String }) primaryActionLabel = "";
     @property({ type: Boolean }) primaryActionDropdown = false;
+    @property({ type: Boolean }) showDismissButton = false;
     @property({ type: String }) detailsHeading = "";
     @property({ type: Boolean }) expanded = false;
 
@@ -216,13 +220,38 @@ export namespace CardAlert {
       this.dispatchEvent(new CustomEvent("dismiss-clicked", { bubbles: true, composed: true }));
     }
 
+    private renderStatusIcon(status: Exclude<CardAlertStatus, CardAlertStatus.DEFAULT>, label: string) {
+      const { icon } = STATUS_MAP[status];
+      const statusIcon = html`<md-icon name=${icon} size="16" iconSet="momentumDesign" ariaHidden="true"></md-icon>`;
+      const primary = this.statusTooltipPrimary?.trim();
+      const secondary = this.statusTooltipSecondary?.trim();
+
+      if (status === CardAlertStatus.RESOLVED || (!primary && !secondary)) return statusIcon;
+
+      return html`
+        <md-tooltip multiline placement="bottom-start">
+          <span
+            class="md-card-alert-status-info"
+            tabindex="0"
+            role="img"
+            aria-label=${label}
+            aria-description=${[primary, secondary].filter(Boolean).join(" ")}
+            >${statusIcon}</span
+          >
+          <div slot="tooltip-content" class="md-tooltip__lines">
+            ${primary ? html`<div>${primary}</div>` : nothing}
+            ${secondary ? html`<div class="md-tooltip__secondary-line">${secondary}</div>` : nothing}
+          </div>
+        </md-tooltip>
+      `;
+    }
+
     private renderStatusOrTimestamp(status: CardAlertStatus) {
       if (status !== CardAlertStatus.DEFAULT) {
-        const { icon, localeKey } = STATUS_MAP[status];
+        const label = this.resolvedLocale[STATUS_MAP[status].localeKey];
         return html`
           <span class="md-card-alert-status md-card-alert-status--${status}">
-            <md-icon name=${icon} size="16" iconSet="momentumDesign" ariaHidden="true"></md-icon>
-            ${this.resolvedLocale[localeKey]}
+            ${this.renderStatusIcon(status, label)} ${label}
           </span>
         `;
       }
@@ -248,7 +277,7 @@ export namespace CardAlert {
               ></md-icon>
             </md-chip>
             ${this.secondaryChip
-              ? html`<md-chip color="confidence-cobalt" value=${this.secondaryChip} small></md-chip>`
+              ? html`<md-chip color="neutral" value=${this.secondaryChip} small></md-chip>`
               : nothing}
           </div>
           ${this.renderStatusOrTimestamp(status)}
@@ -315,9 +344,7 @@ export namespace CardAlert {
     }
 
     private renderActions() {
-      const status = this.normalizedStatus;
-      const isResolved = status === CardAlertStatus.RESOLVED;
-      const showDismiss = status !== CardAlertStatus.DEFAULT && !isResolved;
+      const isResolved = this.normalizedStatus === CardAlertStatus.RESOLVED;
       const dismissLabel = this.resolvedLocale.dismiss;
 
       return html`
@@ -344,7 +371,7 @@ export namespace CardAlert {
                 </md-button>
               `
             : nothing}
-          ${showDismiss
+          ${this.showDismissButton
             ? html`
                 <md-button
                   size="32"

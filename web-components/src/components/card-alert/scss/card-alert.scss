@@ -78,6 +78,10 @@
       }
     }
 
+    &-status-info {
+      display: flex;
+    }
+
     // ─── Title section ───────────────────────────────────────────────────
     &-title-section {
       @include flex($fd: column, $jc: flex-start, $ai: flex-start);

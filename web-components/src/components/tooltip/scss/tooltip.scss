@@ -48,6 +48,24 @@
     word-break: break-word;
     z-index: 9999;
 
+    &--multiline {
+      --tooltip-bg-color: var(--main-bg-color, var(--md-primary-bg-color));
+
+      color: var(--md-primary-text-color);
+      max-width: min(18rem, calc(100vw - 2rem));
+      padding: rem-calc(10) rem-calc(12);
+      text-align: start;
+
+      .md-tooltip__lines {
+        display: grid;
+        gap: rem-calc(8);
+      }
+
+      .md-tooltip__secondary-line {
+        color: var(--md-secondary-text-color);
+      }
+    }
+
     .md-tooltip__arrow {
       height: $tooltip-arrow__size;
       width: $tooltip-arrow__size;

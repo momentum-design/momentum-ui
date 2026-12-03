@@ -34,6 +34,7 @@ const fixtureFactory = async (
     insight: string;
     primaryActionLabel: string;
     primaryActionDropdown: boolean;
+    showDismissButton: boolean;
     expanded: boolean;
     detailsHeading: string;
   }> = {}
@@ -50,6 +51,7 @@ const fixtureFactory = async (
     insight: "Repeated late sign-ins over the past 2 weeks (4 occurrences)",
     primaryActionLabel: "Take action",
     primaryActionDropdown: false,
+    showDismissButton: false,
     expanded: false,
     detailsHeading: "Shift details",
     ...overrides
@@ -68,6 +70,7 @@ const fixtureFactory = async (
       insight=${props.insight}
       primaryActionLabel=${props.primaryActionLabel}
       ?primaryActionDropdown=${props.primaryActionDropdown}
+      .showDismissButton=${props.showDismissButton}
       ?expanded=${props.expanded}
       detailsHeading=${props.detailsHeading}
     >
@@ -124,7 +127,7 @@ describe("CardAlert component", () => {
     const chips = element.shadowRoot!.querySelectorAll("md-chip") as NodeListOf<any>;
     expect(chips.length).toBe(2);
     expect(chips[1].value).toBe("Service level below target");
-    expect(chips[1].color).toBe("confidence-cobalt");
+    expect(chips[1].color).toBe("neutral");
   });
 
   test("should not render secondary chip when secondaryChip is empty", async () => {
@@ -398,8 +401,8 @@ describe("CardAlert component", () => {
     expect(arrowUp).toBeNull();
   });
 
-  test("should render dismiss button in the configured status", async () => {
-    const element = await fixtureFactory({ status: CardAlertStatus.CONFIGURED });
+  test("should show dismiss when enabled even in the resolved status", async () => {
+    const element = await fixtureFactory({ showDismissButton: true, status: CardAlertStatus.RESOLVED });
     const dismiss = element.shadowRoot!.querySelector(".md-card-alert-dismiss");
     expect(dismiss).not.toBeNull();
   });
@@ -418,7 +421,7 @@ describe("CardAlert component", () => {
       Object.assign(cardAlertElement.locale, localeWithoutDismiss);
       delete cardAlertElement.locale.dismiss;
 
-      const element = await fixtureFactory({ status: CardAlertStatus.CONFIGURED });
+      const element = await fixtureFactory({ showDismissButton: true });
       const dismiss = element.shadowRoot!.querySelector(".md-card-alert-dismiss");
 
       expect(dismiss!.textContent!.trim()).toBe("Dismiss");
@@ -427,11 +430,11 @@ describe("CardAlert component", () => {
     }
   });
 
-  test("should hide dismiss button in the default and resolved statuses", async () => {
-    const element = await fixtureFactory();
-    expect(element.shadowRoot!.querySelector(".md-card-alert-dismiss")).toBeNull();
+  test("should hide dismiss when disabled even in the configured status", async () => {
+    const element = await fixtureFactory({ showDismissButton: true, status: CardAlertStatus.CONFIGURED });
+    expect(element.shadowRoot!.querySelector(".md-card-alert-dismiss")).not.toBeNull();
 
-    element.status = CardAlertStatus.RESOLVED;
+    element.showDismissButton = false;
     await elementUpdated(element);
     expect(element.shadowRoot!.querySelector(".md-card-alert-dismiss")).toBeNull();
   });
@@ -449,7 +452,7 @@ describe("CardAlert component", () => {
   });
 
   test("should dispatch dismiss-clicked event on dismiss button click", async () => {
-    const element = await fixtureFactory({ status: CardAlertStatus.CONFIGURED });
+    const element = await fixtureFactory({ showDismissButton: true });
     const dismissBtn = element.shadowRoot!.querySelector(".md-card-alert-dismiss") as HTMLElement;
     const handler = jest.fn();
     element.addEventListener("dismiss-clicked", handler);

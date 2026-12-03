@@ -38,6 +38,7 @@ export namespace Tooltip {
     @property({ type: Boolean, reflect: true }) disabled = false;
     @property({ type: Boolean, reflect: true }) opened = false;
     @property({ type: Boolean, reflect: true, attribute: "slot-to-tooltip" }) slotToTooltip = false;
+    @property({ type: Boolean }) multiline = false;
 
     @query(".md-tooltip__popper") popper!: HTMLDivElement;
     @query(".md-tooltip__reference") reference!: HTMLDivElement;
@@ -249,7 +250,11 @@ export namespace Tooltip {
     render() {
       return html`
         <div class="md-tooltip ${classMap(this.tooltipClassMap)}">
-          <div class="md-tooltip__popper" role="tooltip" part="tooltip-popper">
+          <div
+            class="md-tooltip__popper ${classMap({ "md-tooltip__popper--multiline": this.multiline })}"
+            role="tooltip"
+            part="tooltip-popper"
+          >
             <div id="md-tooltip__content" class="md-tooltip__content" part="tooltip-content">
               ${this.message ||
               html` <slot name="tooltip-content" @slotchange=${this.handleSlotContentChange}></slot> `}

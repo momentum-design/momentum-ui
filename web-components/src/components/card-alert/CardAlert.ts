@@ -9,6 +9,7 @@
 import "../button/Button";
 import "../chip/Chip";
 import "../icon/Icon";
+import "../tooltip/Tooltip";
 import { customElementWithCheck } from "@/mixins/CustomElementCheck";
 import reset from "@/wc_scss/reset.scss";
 import { html, LitElement, nothing, PropertyValues } from "lit";
@@ -28,18 +29,23 @@ export enum CardAlertStatus {
   SCHEDULED = "scheduled",
   NEEDS_ATTENTION = "needs-attention",
   APPLIED = "applied",
+  FAILED = "failed",
   RESOLVED = "resolved"
 }
 
 const STATUS_MAP: Record<
   Exclude<CardAlertStatus, CardAlertStatus.DEFAULT>,
-  { localeKey: "configured" | "processing" | "scheduled" | "needsAttention" | "applied" | "resolved"; icon: string }
+  {
+    localeKey: "configured" | "processing" | "scheduled" | "needsAttention" | "applied" | "failed" | "resolved";
+    icon: string;
+  }
 > = {
   [CardAlertStatus.CONFIGURED]: { localeKey: "configured", icon: "info-badge-filled" },
   [CardAlertStatus.PROCESSING]: { localeKey: "processing", icon: "info-badge-filled" },
   [CardAlertStatus.SCHEDULED]: { localeKey: "scheduled", icon: "info-badge-filled" },
   [CardAlertStatus.NEEDS_ATTENTION]: { localeKey: "needsAttention", icon: "info-badge-filled" },
   [CardAlertStatus.APPLIED]: { localeKey: "applied", icon: "info-badge-filled" },
+  [CardAlertStatus.FAILED]: { localeKey: "failed", icon: "info-badge-filled" },
   [CardAlertStatus.RESOLVED]: { localeKey: "resolved", icon: "check-circle-badge-filled" }
 };
 
@@ -55,6 +61,7 @@ export interface CardAlertLocale {
   scheduled?: string;
   needsAttention?: string;
   applied?: string;
+  failed?: string;
   resolved?: string;
   justNow: string;
   minutesAgo: (n: number) => string;
@@ -71,6 +78,7 @@ const DEFAULT_LOCALE: ResolvedCardAlertLocale = {
   scheduled: "Scheduled",
   needsAttention: "Needs attention",
   applied: "Applied",
+  failed: "Failed",
   resolved: "Resolved",
   justNow: "Just now",
   minutesAgo: (n) => `${n} ${n === 1 ? "min" : "mins"} ago`,
@@ -87,6 +95,7 @@ const resolveLocale = (locale?: CardAlertLocale): ResolvedCardAlertLocale => ({
   scheduled: locale?.scheduled ?? DEFAULT_LOCALE.scheduled,
   needsAttention: locale?.needsAttention ?? DEFAULT_LOCALE.needsAttention,
   applied: locale?.applied ?? DEFAULT_LOCALE.applied,
+  failed: locale?.failed ?? DEFAULT_LOCALE.failed,
   resolved: locale?.resolved ?? DEFAULT_LOCALE.resolved
 });
 
@@ -113,12 +122,15 @@ export namespace CardAlert {
     @property({ type: String }) secondaryChip = "";
     @property({ type: String }) timestamp = "";
     @property({ type: String }) status: CardAlertStatus = CardAlertStatus.DEFAULT;
+    @property({ type: String }) statusTooltipPrimary = "";
+    @property({ type: String }) statusTooltipSecondary = "";
     @property({ type: String }) title = "";
     @property({ type: String }) queueName = "";
     @property({ type: Array }) details: DetailRow[] = [];
     @property({ type: String }) insight = "";
     @property({ type: String }) primaryActionLabel = "";
     @property({ type: Boolean }) primaryActionDropdown = false;
+    @property({ type: Boolean }) showDismissButton = false;
     @property({ type: String }) detailsHeading = "";
     @property({ type: Boolean }) expanded = false;
 
@@ -216,13 +228,38 @@ export namespace CardAlert {
       this.dispatchEvent(new CustomEvent("dismiss-clicked", { bubbles: true, composed: true }));
     }
 
+    private renderStatusIcon(status: Exclude<CardAlertStatus, CardAlertStatus.DEFAULT>, label: string) {
+      const { icon } = STATUS_MAP[status];
+      const statusIcon = html`<md-icon name=${icon} size="16" iconSet="momentumDesign" ariaHidden="true"></md-icon>`;
+      const primary = this.statusTooltipPrimary?.trim();
+      const secondary = this.statusTooltipSecondary?.trim();
+
+      if (status === CardAlertStatus.RESOLVED || (!primary && !secondary)) return statusIcon;
+
+      return html`
+        <md-tooltip multiline placement="bottom">
+          <span
+            class="md-card-alert-status-info"
+            tabindex="0"
+            role="img"
+            aria-label=${label}
+            aria-description=${[primary, secondary].filter(Boolean).join(" ")}
+            >${statusIcon}</span
+          >
+          <div slot="tooltip-content" class="md-tooltip__lines">
+            ${primary ? html`<div>${primary}</div>` : nothing}
+            ${secondary ? html`<div class="md-tooltip__secondary-line">${secondary}</div>` : nothing}
+          </div>
+        </md-tooltip>
+      `;
+    }
+
     private renderStatusOrTimestamp(status: CardAlertStatus) {
       if (status !== CardAlertStatus.DEFAULT) {
-        const { icon, localeKey } = STATUS_MAP[status];
+        const label = this.resolvedLocale[STATUS_MAP[status].localeKey];
         return html`
           <span class="md-card-alert-status md-card-alert-status--${status}">
-            <md-icon name=${icon} size="16" iconSet="momentumDesign" ariaHidden="true"></md-icon>
-            ${this.resolvedLocale[localeKey]}
+            ${this.renderStatusIcon(status, label)} ${label}
           </span>
         `;
       }
@@ -248,7 +285,7 @@ export namespace CardAlert {
               ></md-icon>
             </md-chip>
             ${this.secondaryChip
-              ? html`<md-chip color="confidence-cobalt" value=${this.secondaryChip} small></md-chip>`
+              ? html`<md-chip color="neutral" value=${this.secondaryChip} small></md-chip>`
               : nothing}
           </div>
           ${this.renderStatusOrTimestamp(status)}
@@ -315,9 +352,7 @@ export namespace CardAlert {
     }
 
     private renderActions() {
-      const status = this.normalizedStatus;
-      const isResolved = status === CardAlertStatus.RESOLVED;
-      const showDismiss = status !== CardAlertStatus.DEFAULT && !isResolved;
+      const isResolved = this.normalizedStatus === CardAlertStatus.RESOLVED;
       const dismissLabel = this.resolvedLocale.dismiss;
 
       return html`
@@ -344,7 +379,7 @@ export namespace CardAlert {
                 </md-button>
               `
             : nothing}
-          ${showDismiss
+          ${this.showDismissButton
             ? html`
                 <md-button
                   size="32"

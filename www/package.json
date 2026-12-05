@@ -78,7 +78,7 @@
     "file-save": "^0.2.0",
     "history": "4.7.2",
     "lodash-es": "^4.17.11",
-    "mongoose": "^7.8.12",
+    "mongoose": "^7.8.14",
     "mongoose-findorcreate": "^4.0.0",
     "mongoose-unique-validator": "^4.0.1",
     "prismjs": "^1.15.0",

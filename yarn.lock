@@ -3991,7 +3991,7 @@ compressible@~2.0.18:
 
 compression@1.8.1, compression@1.8.2, compression@^1.8.1:
   version "1.8.2"
-  resolved "https://registry.npmjs.org/compression/-/compression-1.8.2.tgz#781397127ae2da00c0c5f7c76bda5b2a9b32a49f"
+  resolved "https://registry.yarnpkg.com/compression/-/compression-1.8.2.tgz#781397127ae2da00c0c5f7c76bda5b2a9b32a49f"
   integrity sha512-o8vI5RE5A6EVVOd9o41jKp41aJom+QTEO/Bx8MYNjexMo/Bv2WOjUfZr+aL0WnYSgymUy6zeguqLTsIhV0gMvQ==
   dependencies:
     bytes "3.1.2"
@@ -8413,10 +8413,10 @@ mongoose-unique-validator@^4.0.1:
     lodash.get "^4.0.2"
     lodash.merge "^4.6.2"
 
-mongoose@^7.8.12:
-  version "7.8.13"
-  resolved "https://registry.yarnpkg.com/mongoose/-/mongoose-7.8.13.tgz#58cf377e2dc5b902af0141797b76aaf37a56e7b5"
-  integrity sha512-Fd3yPwXQElXRmclX8ypcGcCT/JZtoLcn0GOj6g7FKIw6qngr1vz+QTBCTC4GuwQT9aKxE4SD24nIeujRbWjWNA==
+mongoose@^7.8.14:
+  version "7.8.14"
+  resolved "https://registry.yarnpkg.com/mongoose/-/mongoose-7.8.14.tgz#e869648947d42d80068e89f6cfd6257c060be534"
+  integrity sha512-5PhQn/gO+E/kHkdj+NDh/4En3fZpQi9w8YhAkT/ESLIDsSn8XUTkw5ix9910Vf1zZExo9aZaMMYCPORkCqkM4Q==
   dependencies:
     bson "^5.5.0"
     kareem "2.5.1"

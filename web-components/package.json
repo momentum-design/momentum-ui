@@ -73,7 +73,7 @@
     "@popperjs/core": "^2.11.8",
     "country-codes-list": "1.6.8",
     "country-flags-svg": "1.1.4",
-    "dompurify": "^3.4.14",
+    "dompurify": "^3.5.0",
     "highlight.js": "^10.5.0",
     "json": "^11.0.0",
     "libphonenumber-js": "^1.7.57",
